@@ -1,0 +1,240 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>R-A-X-X | Who Knows RAXX Best?</title>
+
+<style>
+  body {
+    font-family: "Trebuchet MS", sans-serif;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+    text-align: center;
+    padding: 20px;
+    transition: 0.3s;
+  }
+
+  body.dark {
+    background: linear-gradient(135deg, #1f2933, #111827);
+    color: #f9fafb;
+  }
+
+  h1 { font-size: 52px; margin-bottom: 5px; }
+  h2 { font-size: 34px; margin-top: 0; }
+  p { font-size: 24px; }
+
+  button {
+    font-size: 22px;
+    padding: 14px 20px;
+    margin: 10px;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    background: #111827;
+    color: #f9fafb;
+    width: 80%;
+    max-width: 420px;
+  }
+
+  button:hover {
+    transform: scale(1.05);
+  }
+
+  input, textarea {
+    font-size: 22px;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    width: 80%;
+    max-width: 420px;
+    margin: 10px;
+  }
+
+  .question {
+    background: #ffffff;
+    color: #111827;
+    padding: 25px;
+    border-radius: 20px;
+    max-width: 650px;
+    margin: 25px auto;
+  }
+
+  body.dark .question {
+    background: #1f2933;
+    color: #f9fafb;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    font-size: 22px;
+  }
+
+  .top {
+    display: flex;
+    justify-content: space-between;
+    max-width: 700px;
+    margin: auto;
+  }
+
+  @keyframes fall {
+    to {
+      transform: translateY(110vh);
+      opacity: 0;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="top">
+  <button onclick="toggleDark()">Toggle Dark Mode</button>
+</div>
+
+<h1>R-A-X-X</h1>
+<h2>Who Knows RAXX Best?</h2>
+
+<div id="start">
+  <p>Enter your name</p>
+  <input id="username" placeholder="Your name">
+  <br>
+  <button onclick="startQuiz()">Start Quiz</button>
+</div>
+
+<div id="quiz"></div>
+
+<div id="result" style="display:none;">
+  <h2 id="finalScore"></h2>
+
+  <h3>Leaderboard</h3>
+  <ul id="leaderboard"></ul>
+
+  <h3>Messages About RAXX</h3>
+  <ul id="messages"></ul>
+
+  <button onclick="exportMessages()">Export Messages</button>
+</div>
+
+<script>
+const questions = [
+  ["RAXX prefers?", ["Mountains","Beaches","Both","Neither"], "B"],
+  ["RAXX’s vibe?", ["Calm","Chaotic","Balanced","Moody"], "D"],
+  ["RAXX studies best at?", ["Morning","Afternoon","Evening","Night"], "A"],
+  ["RAXX hates?", ["Noise","Crowds","Dishonesty","Cold"], "C"],
+  ["RAXX’s comfort?", ["Music","Food","Sleep","Talking"], "C"],
+  ["When RAXX is stressed, what does she do first?", ["Talks it out","Sleeps","Goes silent","Gets distracted"], "B"],
+  ["RAXX is most annoyed by?", ["Loud chewing","Being rushed","Being misunderstood","Messy spaces"], "D"],
+  ["RAXX’s favorite kind of weather?", ["Sunny","Rainy","Cold","Cloudy"], "D"],
+  ["What is RAXX most likely to say on a random day?", ["I’m sleepy","I need food","I’m bored","Let’s go out"], "C"],
+  ["What affects RAXX’s mood the fastest?", ["What people say","Lack of sleep","Overthinking","Others’ opinions"], "C"],
+  ["RAXX recharges by?", ["Being alone","Sleeping","Talking to close people","Listening to music"], "B"],
+  ["RAXX is more?", ["Logical","Emotional","A mix of both","Impulsive"], "D"],
+  ["RAXX prefers conversations that are?", ["Deep","Fun","Honest","Short"], "B"],
+  ["When RAXX is upset, what helps her the most?", ["Being left alone","Distraction","Affirmation that everything will be okay","Advice"], "C"],
+  ["RAXX trusts people when they are?", ["Funny","Smart","Consistent","Confident"], "B"],
+  ["RAXX feels happiest when her day is:", ["Fully planned","Productive","Calm and steady","Spontaneous"], "B"],
+  ["RAXX dislikes people who are?", ["Quiet","Emotional","Fake","Lazy"], "C"],
+  ["RAXX believes success mostly comes from:", ["Hard work","Talent","A mix of hard work and talent","Luck"], "C"],
+  ["RAXX’s inner trait?", ["Shy","Sensitive","Strong","Detached"], "B"],
+  ["RAXX’s biggest strength?", ["Intelligence","Kindness","Resilience","Creativity"], "B"]
+];
+
+let index = 0, score = 0, user = "";
+
+function startQuiz() {
+  user = document.getElementById("username").value.trim();
+  if (!user) return alert("Enter your name");
+  document.getElementById("start").style.display = "none";
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = questions[index];
+  let html = `<div class="question"><p><b>Question ${index+1} of 20</b></p><p>${q[0]}</p>`;
+  ["A","B","C","D"].forEach((l,i)=>{
+    html += `<button onclick="answer('${l}')">${l}. ${q[1][i]}</button><br>`;
+  });
+  html += "</div>";
+  document.getElementById("quiz").innerHTML = html;
+}
+
+function answer(choice) {
+  if (choice === questions[index][2]) score++;
+  index++;
+  if (index < 20) showQuestion();
+  else aboutRaxx();
+}
+
+function aboutRaxx() {
+  document.getElementById("quiz").innerHTML = `
+    <div class="question">
+      <p>Write something short about RAXX</p>
+      <textarea id="about" rows="4"></textarea><br>
+      <button onclick="finish()">Finish</button>
+    </div>`;
+}
+
+function finish() {
+  const about = document.getElementById("about").value;
+  let data = JSON.parse(localStorage.getItem("raxxData") || "[]");
+  data.push({name:user, score, about});
+  data.sort((a,b)=>b.score-a.score);
+  localStorage.setItem("raxxData", JSON.stringify(data));
+
+  document.getElementById("quiz").style.display="none";
+  document.getElementById("result").style.display="block";
+
+  let msg = "";
+  if (score >= 16) { msg="Outstanding. You really know RAXX."; confetti(); }
+  else if (score >= 10) msg="You know RAXX pretty well.";
+  else if (score >= 5) msg="You know a few things about her.";
+  else msg="You might need to know her better.";
+
+  document.getElementById("finalScore").innerHTML =
+    `${user}, your score is ${score}/20<br><br>${msg}`;
+
+  const lb=document.getElementById("leaderboard");
+  lb.innerHTML="";
+  data.forEach((d,i)=>{
+    lb.innerHTML+=`<li>${d.name} — ${d.score}/20 ${i===0?"👑":""}</li>`;
+  });
+
+  const m=document.getElementById("messages");
+  m.innerHTML="";
+  data.forEach(d=>{
+    if(d.about) m.innerHTML+=`<li>${d.name}: ${d.about}</li>`;
+  });
+}
+
+function confetti() {
+  for(let i=0;i<35;i++){
+    const c=document.createElement("div");
+    c.textContent="🎉";
+    c.style.position="fixed";
+    c.style.left=Math.random()*100+"vw";
+    c.style.top="-20px";
+    c.style.fontSize="26px";
+    c.style.animation="fall 2s linear";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),2000);
+  }
+}
+
+function exportMessages() {
+  const data=JSON.parse(localStorage.getItem("raxxData")||"[]");
+  let t="Messages about RAXX:\n\n";
+  data.forEach(d=>{ if(d.about) t+=`${d.name}: ${d.about}\n`; });
+  const blob=new Blob([t],{type:"text/plain"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="about_raxx.txt";
+  a.click();
+}
+
+function toggleDark() {
+  document.body.classList.toggle("dark");
+}
+</script>
+
+</body>
+</html>
